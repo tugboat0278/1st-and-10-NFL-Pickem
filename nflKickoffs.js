@@ -285,11 +285,10 @@ module.exports = {
     { game: 3, kickoff: '2026-12-25T16:30:00-05:00' },
     { game: 4, kickoff: '2026-12-25T20:15:00-05:00' },
 
-    // Games 5-8 are flex-schedule/TBD:
-    // TB @ ATL
-    // CIN @ IND
-    // WAS @ MIN
-    // CAR @ PIT
+    { game: 5, kickoff: '2026-12-27T13:00:00-05:00' },
+    { game: 6, kickoff: '2026-12-26T16:30:00-05:00' },
+    { game: 7, kickoff: '2026-12-26T20:00:00-05:00' },
+    { game: 8, kickoff: '2026-12-27T13:00:00-05:00' },
 
     { game: 9, kickoff: '2026-12-27T13:00:00-05:00' },
     { game: 10, kickoff: '2026-12-27T13:00:00-05:00' },
