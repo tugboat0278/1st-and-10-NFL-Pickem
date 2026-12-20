@@ -1,5 +1,5 @@
+const { getLeagueScope } = require('../league-scope');
 
-const userSchema = require('../schemas/user-schema');
 
 module.exports = {
   commands: ['pickemleaderboard'],
@@ -10,6 +10,7 @@ module.exports = {
 
   callback: async (message, arguments, text, client, mongo, Discord) => {
     try {
+      const { userSchema } = getLeagueScope().requireLeague(message.guild?.id);
       await mongo();
 
       if (!message.guild) {
