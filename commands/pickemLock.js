@@ -1,4 +1,4 @@
-const scheduleSchema = require('../schemas/schedule-schema');
+const { getLeagueScope } = require('../league-scope');
 
 module.exports = {
   commands: ['pickemlock'],
@@ -44,6 +44,7 @@ module.exports = {
     }
 
     try {
+      const { scheduleSchema } = getLeagueScope().requireLeague(message.guild?.id);
       await mongo();
 
       const scheduleData =
