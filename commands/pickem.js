@@ -1,5 +1,4 @@
-const scheduleSchema = require('../schemas/schedule-schema');
-const userSchema = require('../schemas/user-schema');
+const { getLeagueScope } = require('../league-scope');
 const nfl = require('../NFL_Teams.js');
 
 module.exports = {
@@ -17,6 +16,7 @@ module.exports = {
     }
 
     try {
+      const { scheduleSchema, userSchema } = getLeagueScope().requireLeague(message.guild?.id);
       await mongo();
 
       const scheduleData = await scheduleSchema.findOne({
@@ -119,6 +119,7 @@ module.exports = {
 
       const collector = pickMessage.createMessageComponentCollector({
         filter: interaction =>
+          interaction.guildId === message.guild.id &&
           interaction.user.id === message.author.id &&
           interaction.customId.startsWith(
             `pickem_${message.author.id}_${week}_`
