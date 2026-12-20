@@ -1,6 +1,6 @@
 const mongoose = require('mongoose');
 const mongo = require('./mongo.js');
-const Schedule = require('./schemas/schedule-schema');
+const { getLeagueScope } = require('./league-scope');
 
 const schedules = [
   {
@@ -367,22 +367,27 @@ const schedules = [
   }
 ];
 
-async function loadSchedule() {
-  try {
-    await mongo();
-
-    const operations = schedules.map(({ week, games }) => ({
+async function seedLeagueSchedules(leagues) {
+  for (const { scheduleSchema } of leagues) {
+    await scheduleSchema.bulkWrite(schedules.map(({ week, games }) => ({
       updateOne: {
         filter: { week },
         update: {
-          $set: { games },
+          $set: { games: [...games] },
           $setOnInsert: { winners: '' }
         },
         upsert: true
       }
-    }));
+    })));
+  }
+}
 
-    await Schedule.bulkWrite(operations);
+async function loadSchedule() {
+  try {
+    const { leagues } = getLeagueScope();
+    await mongo();
+
+    await seedLeagueSchedules(leagues);
 
     console.log('2026 NFL schedule loaded successfully: Weeks 1-18.');
   } catch (error) {
@@ -393,4 +398,6 @@ async function loadSchedule() {
   }
 }
 
-loadSchedule();
+if (require.main === module) loadSchedule();
+
+module.exports = { seedLeagueSchedules };
