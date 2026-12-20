@@ -11,8 +11,8 @@ const {
 } = Discord;
 
 const mongo = require('./mongo.js');
-const scheduleSchema = require('./schemas/schedule-schema');
-const userSchema = require('./schemas/user-schema');
+const { getLeagueScope } = require('./league-scope');
+const leagueScope = getLeagueScope();
 const nfl = require('./NFL_Teams.js');
 const nflKickoffs = require('./nflKickoffs.js');
 
@@ -155,7 +155,7 @@ const getTeamInfo = (guild, teamCode) => {
 /*
   WHOLE-WEEK COMMISSIONER LOCK
 */
-const isPickemOpen = async (week) => {
+const isPickemOpen = async (scheduleSchema, week) => {
   const scheduleData =
     await scheduleSchema.collection.findOne({
       week: String(week)
@@ -370,6 +370,7 @@ const buildPickemGame = (
   their other selections.
 */
 const saveSinglePick = async (
+  userSchema,
   discordUser,
   week,
   gameIndex,
@@ -448,6 +449,11 @@ client.on(
       return;
     }
 
+    const guildId = interaction.guildId;
+    const league = leagueScope.modelsForGuild(guildId);
+    if (!league) return;
+    const { scheduleSchema, userSchema } = league;
+
     try {
       /*
         MEMBER CLICKS PUBLIC
@@ -485,6 +491,7 @@ client.on(
         */
         const pickemOpen =
           await isPickemOpen(
+            scheduleSchema,
             week
           );
 
@@ -557,7 +564,7 @@ client.on(
         }
 
         const sessionKey =
-          `${interaction.user.id}_${week}`;
+          leagueScope.sessionKeyFor(guildId, interaction.user.id, week);
 
         activePickems.set(
           sessionKey,
@@ -631,6 +638,7 @@ client.on(
         */
         const pickemOpen =
           await isPickemOpen(
+            scheduleSchema,
             week
           );
 
@@ -646,7 +654,7 @@ client.on(
 
         if (!pickemOpen) {
           activePickems.delete(
-            `${userId}_${week}`
+            leagueScope.sessionKeyFor(guildId, userId, week)
           );
 
           return interaction.update({
@@ -690,7 +698,7 @@ client.on(
           )
         ) {
           const sessionKey =
-            `${userId}_${week}`;
+            leagueScope.sessionKeyFor(guildId, userId, week);
 
           const session =
             activePickems.get(
@@ -772,7 +780,7 @@ client.on(
         }
 
         const sessionKey =
-          `${userId}_${week}`;
+          leagueScope.sessionKeyFor(guildId, userId, week);
 
         const session =
           activePickems.get(
@@ -811,6 +819,7 @@ client.on(
           remain untouched.
         */
         await saveSinglePick(
+          userSchema,
           interaction.user,
           week,
           selectedGameIndex,
