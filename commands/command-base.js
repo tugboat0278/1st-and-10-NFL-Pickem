@@ -1,3 +1,4 @@
+const { getLeagueScope } = require('../league-scope');
 const { PermissionsBitField } = require('discord.js');
 
 const allCommands = {};
@@ -42,7 +43,7 @@ module.exports = (commandOptions) => {
 module.exports.listen = (client, mongo, Discord) => {
   client.on('messageCreate', async (message) => {
     if (message.author.bot) return;
-    if (!message.guild) return;
+    if (!getLeagueScope().modelsForGuild(message.guild?.id)) return;
 
     const { member, content, guild } = message;
 
@@ -71,7 +72,7 @@ module.exports.listen = (client, mongo, Discord) => {
       const permissionName = legacyPermissionName(permission);
       const permissionFlag = PermissionsBitField.Flags[permissionName];
 
-      if (!permissionFlag || !member.permissions.has(permissionFlag)) {
+      if (!permissionFlag || !member?.permissions?.has(permissionFlag)) {
         await message.reply(permissionError);
         return;
       }
