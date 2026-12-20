@@ -1,4 +1,4 @@
-const scheduleSchema = require('../schemas/schedule-schema');
+const { getLeagueScope } = require('../league-scope');
 const nfl = require('../NFL_Teams.js');
 
 module.exports = {
@@ -20,6 +20,7 @@ module.exports = {
     }
 
     try {
+      const { scheduleSchema } = getLeagueScope().requireLeague(message.guild?.id);
       await mongo();
 
       const data = await scheduleSchema.findOne({
