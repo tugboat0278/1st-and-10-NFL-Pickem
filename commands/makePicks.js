@@ -1,5 +1,4 @@
-const scheduleSchema = require('../schemas/schedule-schema');
-const userSchema = require('../schemas/user-schema');
+const { getLeagueScope } = require('../league-scope');
 
 module.exports = {
   commands: ['makepicks'],
@@ -28,6 +27,7 @@ module.exports = {
     }
 
     try {
+      const { scheduleSchema, userSchema } = getLeagueScope().requireLeague(message.guild?.id);
       await mongo();
 
       const scheduleData = await scheduleSchema.findOne({
