@@ -1,4 +1,4 @@
-const userSchema = require('../schemas/user-schema');
+const { getLeagueScope } = require('../league-scope');
 
 module.exports = {
   commands: ['callout'],
@@ -18,6 +18,7 @@ module.exports = {
     }
 
     try {
+      const { userSchema } = getLeagueScope().requireLeague(message.guild?.id);
       await mongo();
 
       const users = await userSchema.find();
