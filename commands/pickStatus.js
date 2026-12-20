@@ -1,4 +1,4 @@
-const userSchema = require('../schemas/user-schema');
+const { getLeagueScope } = require('../league-scope');
 
 module.exports = {
   commands: ['pickstatus'],
@@ -18,6 +18,7 @@ module.exports = {
     }
 
     try {
+      const { scheduleSchema, userSchema } = getLeagueScope().requireLeague(message.guild?.id);
       await mongo();
 
       // Find the League Member role.
@@ -46,21 +47,9 @@ module.exports = {
 
       const users = await userSchema.find();
 
-      // Get this week's schedule so we know exactly
-      // how many games must be picked.
-      const scheduleCollection = message.client.mongoConnection
-        ? message.client.mongoConnection.collection('Schedule')
-        : null;
-
-      let gameCount = 0;
-
-      if (scheduleCollection) {
-        const schedule = await scheduleCollection.findOne({ week });
-
-        if (schedule?.games && Array.isArray(schedule.games)) {
-          gameCount = schedule.games.length;
-        }
-      }
+      // The schedule and participants must belong to the same server.
+      const schedule = await scheduleSchema.findOne({ week: String(week) });
+      let gameCount = Array.isArray(schedule?.games) ? schedule.games.length / 2 : 0;
 
       // Fallback: determine the largest number of saved
       // picks for this week if schedule count is unavailable.
