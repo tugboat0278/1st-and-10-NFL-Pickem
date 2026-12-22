@@ -303,11 +303,10 @@ module.exports = {
   17: [
     { game: 1, kickoff: '2026-12-31T20:15:00-05:00' },
 
-    // Games 2-5 are flex-schedule/TBD:
-    // LAR @ TB
-    // DEN @ NE
-    // KC @ LAC
-    // WAS @ JAX
+    { game: 2, kickoff: '2027-01-03T13:00:00-05:00' },
+    { game: 3, kickoff: '2027-01-03T20:20:00-05:00' },
+    { game: 4, kickoff: '2027-01-02T20:00:00-05:00' },
+    { game: 5, kickoff: '2027-01-02T16:30:00-05:00' },
 
     { game: 6, kickoff: '2027-01-03T13:00:00-05:00' },
     { game: 7, kickoff: '2027-01-03T13:00:00-05:00' },
@@ -318,7 +317,7 @@ module.exports = {
     { game: 12, kickoff: '2027-01-03T13:00:00-05:00' },
     { game: 13, kickoff: '2027-01-03T16:05:00-05:00' },
     { game: 14, kickoff: '2027-01-03T16:25:00-05:00' },
-    { game: 15, kickoff: '2027-01-03T20:20:00-05:00' },
+    { game: 15, kickoff: '2027-01-03T16:25:00-05:00' },
     { game: 16, kickoff: '2027-01-04T20:15:00-05:00' }
   ],
 
